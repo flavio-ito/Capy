@@ -1,0 +1,51 @@
+:root {
+  --color-canvas: #f8e9d3;
+  --color-surface: #ffffff;
+  --color-surface-warm: #fffdf8;
+  --color-surface-muted: #fbf2e4;
+  --color-ink: #352315;
+  --color-ink-secondary: #654631;
+  --color-on-primary: #ffffff;
+  --color-selected: #f1dac0;
+  --color-divider: #e7cbad;
+  --color-done: #777b4f;
+  --color-overdue-surface: #f4d3be;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: 400 14px/20px "Inter Variable", Inter, system-ui, sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 28px; line-height: 36px; }
+h2 { font-size: 18px; line-height: 24px; }
+button, input, select, textarea { font: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 899px) {
+  html { scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (min-width: 900px) {
+  h1 { font-size: 32px; line-height: 40px; }
+}

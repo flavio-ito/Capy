@@ -1,0 +1,119 @@
+﻿.newTask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 126px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.summary {
+  display: grid;
+  grid-template-areas: "greeting greeting greeting" "date capy progress";
+  grid-template-columns: minmax(0, 1fr) clamp(38px, 15vw, 60px) minmax(92px, 0.8fr);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-items: start;
+  min-height: 140px;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.greeting {
+  grid-area: greeting;
+  font-size: 23px;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+.date, .progress {
+  color: var(--color-ink-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.date::first-letter, .day span::first-letter { text-transform: uppercase; }
+.summary > .date { grid-area: date; }
+
+.capy {
+  grid-area: capy;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  height: auto;
+}
+
+.progress { grid-area: progress; justify-self: center; }
+.progressLabel { color: var(--color-ink); font-weight: 600; }
+.percent {
+  color: var(--color-ink);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.period { margin-bottom: var(--space-1); font-weight: 700; }
+.days { margin: 0; padding: 0; list-style: none; }
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-height: 64px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-decoration: none;
+}
+
+.dayNumber {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-divider);
+  border-radius: 50%;
+}
+
+.day:hover { background: var(--color-selected); }
+.day[aria-current="true"] { background: var(--color-ink); color: var(--color-on-primary); }
+.day[aria-current="true"] .dayNumber { border-color: var(--color-selected); }
+
+.cards { display: grid; gap: var(--space-3); }
+.card { padding: var(--space-3) var(--space-4); }
+
+@media (min-width: 900px) {
+  .newTask { min-width: 144px; }
+  .summary {
+    grid-template-areas: "greeting capy progress" "date capy progress";
+    grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    min-height: 156px;
+  }
+  .greeting { align-self: end; font-size: 38px; line-height: 46px; }
+  .summary > .date { align-self: start; margin-top: var(--space-2); }
+  .progress { align-self: center; justify-self: end; margin-inline-end: clamp(8px, 7vw, 88px); }
+  .percent { font-size: 38px; line-height: 46px; }
+  .days { gap: 10px; }
+  .day { border-radius: 12px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); }
+  .card { min-height: 238px; }
+}
