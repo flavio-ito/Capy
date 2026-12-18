@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { civilLabel, isCivilDate, todayInSaoPaulo } from "@/lib/planner-dates";
+import { civilLabel, civilWeek, isCivilDate, todayInSaoPaulo } from "@/lib/planner-dates";
 import { getAuthorizedSession } from "@/lib/supabase/server";
 import { taskScheduleFields } from "@/lib/tasks";
 import { PlannerLayout } from "@/app/planner-layout";
@@ -10,7 +10,7 @@ import { LogoutForm } from "@/app/tarefas/logout-form";
 import { TaskDialog } from "@/app/tarefas/task-dialog";
 import { TaskEditor } from "@/app/tarefas/task-editor";
 import { TaskLink } from "@/app/tarefas/task-link";
-import { calendarHref, monthGrid, type DayEntry } from "@/app/calendario/calendar-data";
+import { calendarHref, type DayEntry } from "@/app/calendario/calendar-data";
 import { CalendarView } from "@/app/calendario/calendar-view";
 import styles from "@/app/life-os.module.css";
 
@@ -103,8 +103,7 @@ export default async function CalendarPage({ searchParams }: {
   const query = await searchParams;
   const today = todayInSaoPaulo();
   const selected = isCivilDate(query.dia) ? query.dia : today;
-  const month = selected.slice(0, 7);
-  const days = monthGrid(month);
+  const days = civilWeek(selected);
   const entries = await readCalendar(session, days.filter(isCivilDate));
   const closeHref = calendarHref(selected);
   const requestedPage = Number(query.agendar);
