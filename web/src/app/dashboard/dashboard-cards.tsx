@@ -4,11 +4,10 @@ import { TaskRow } from "../tarefas/task-row";
 import styles from "../life-os.module.css";
 import dashboard from "./dashboard.module.css";
 
-export function DashboardCards({ agenda, tasks, today, dateLabel, editorHref }: {
+export function DashboardCards({ agenda, tasks, today, editorHref }: {
   agenda: ScheduledTask[];
   tasks: ScheduledTask[];
   today: string;
-  dateLabel: string;
   editorHref: string;
 }) {
   return (
@@ -39,6 +38,15 @@ export function DashboardCards({ agenda, tasks, today, dateLabel, editorHref }: 
             ))}
           </ul>
         ) : <p className={styles.empty}>Nenhuma tarefa neste dia</p>}
+      </section>
+      <section className={styles.card + " " + dashboard.card} aria-labelledby="dashboard-water">
+        <h2 id="dashboard-water">Água</h2>
+        <div className={dashboard.waterDrops} aria-hidden="true">
+          {Array.from({ length: 8 }, (_, index) => (
+            <span key={index} className={dashboard.waterDrop} />
+          ))}
+        </div>
+        <p className={dashboard.waterCount}>0 de 8 copos</p>
       </section>
     </div>
   );

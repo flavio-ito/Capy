@@ -16,17 +16,7 @@ import dashboard from "@/app/dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const fullDate = { weekday: "long", day: "numeric", month: "long" } as const;
-const dayAndMonth = { day: "numeric", month: "long" } as const;
-
-function periodLabel(first: string, last: string) {
-  if (first.slice(0, 7) === last.slice(0, 7)) {
-    return Number(first.slice(8)) + "–" + civilLabel(last, dayAndMonth);
-  }
-  const crossesYear = first.slice(0, 4) !== last.slice(0, 4);
-  const options = crossesYear ? { ...dayAndMonth, year: "numeric" } as const : dayAndMonth;
-  return civilLabel(first, options) + " a " + civilLabel(last, options);
-}
+const fullDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" } as const;
 
 export default async function DashboardPage({ searchParams }: {
   searchParams: Promise<{ dia?: string | string[]; tarefa?: string | string[]; excluida?: string }>;
@@ -52,35 +42,39 @@ export default async function DashboardPage({ searchParams }: {
 
   return (
     <PlannerLayout current="/dashboard" title="Dashboard" account={<LogoutForm />} today={today} scope={href}
-      deleted={query.excluida === "1"} headerAction={<Link className={dashboard.newTask} href={editorHref + "nova"}
-        prefetch={true} scroll={false}>Nova tarefa</Link>}>
-      <section className={dashboard.summary} aria-labelledby="dashboard-greeting">
-        <h1 id="dashboard-greeting" className={dashboard.greeting}>{greeting}{firstName && ", " + firstName}</h1>
-        <time dateTime={selected} className={dashboard.date}>{dateLabel}</time>
-        <Image className={dashboard.capy} src="/capy-completa.png" width={1254} height={1254}
-          sizes="(min-width: 900px) 100px, 60px" alt="" />
+      deleted={query.excluida === "1"}>
+      <div className={dashboard.overview}>
+        <section className={dashboard.summary} aria-labelledby="dashboard-greeting">
+          <div className={dashboard.summaryHeader}>
+            <span className={dashboard.dateNumber} aria-hidden="true">{Number(selected.slice(8))}</span>
+            <div className={dashboard.summaryText}>
+              <h1 id="dashboard-greeting" className={dashboard.greeting}>{greeting}{firstName && ", " + firstName}</h1>
+              <time dateTime={selected} className={dashboard.date}>{dateLabel}</time>
+            </div>
+            <Image className={dashboard.capy} src="/capy-completa.png" width={1254} height={1254}
+              sizes="(min-width: 900px) 144px, 96px" loading="eager" alt="" />
+          </div>
+          <nav aria-label="Faixa semanal">
+            <ol className={dashboard.days}>
+              {days.map((day) => (
+                <li key={day}>
+                  <Link className={dashboard.day} href={day === today ? "/dashboard" : "/dashboard?dia=" + day}
+                    prefetch={true} scroll={false}
+                    aria-current={day === selected ? "true" : undefined}
+                    aria-label={civilLabel(day, fullDate) + (day === today ? ", hoje" : "")}>
+                    <span>{civilLabel(day, { weekday: "short" }).replace(/\.$/, "")}</span>
+                    <span className={dashboard.dayNumber}>{Number(day.slice(8))}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </section>
         <DashboardProgress planned={daily?.planned ?? null} />
-      </section>
-
-      <nav className={dashboard.week} aria-label="Faixa semanal">
-        <p className={dashboard.period}>{periodLabel(days[0], days[days.length - 1])}</p>
-        <ol className={dashboard.days}>
-          {days.map((day) => (
-            <li key={day}>
-              <Link className={dashboard.day} href={day === today ? "/dashboard" : "/dashboard?dia=" + day}
-                prefetch={true} scroll={false}
-                aria-current={day === selected ? "true" : undefined}
-                aria-label={civilLabel(day, fullDate) + (day === today ? ", hoje" : "")}>
-                <span>{civilLabel(day, { weekday: "short" }).replace(/\.$/, "")}</span>
-                <span className={dashboard.dayNumber}>{Number(day.slice(8))}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      </div>
 
       {daily ? <DashboardCards agenda={daily.agenda} tasks={daily.tasks}
-        today={today} dateLabel={dateLabel} editorHref={editorHref} /> : (
+        today={today} editorHref={editorHref} /> : (
         <p className={styles.error} role="alert">
           Não foi possível carregar o resumo do dia. <a href={href}>Tentar novamente</a>
         </p>
