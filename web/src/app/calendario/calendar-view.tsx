@@ -115,10 +115,10 @@ export function CalendarView({ today, initialDay, entries }: {
                 <TaskRow key={task.id} task={task} today={today} href={calendarHref(selected, task.id)}>
                   <span className={styles.dayTaskMeta}>
                     {planned && (
-                      <span className={styles.planningLabel}>
-                        Planejamento · {task.starts_at && task.ends_at
+                      <span className={styles.taskMeta}>
+                        {task.starts_at && task.ends_at
                           ? timeInSaoPaulo(task.starts_at) + "–" + timeInSaoPaulo(task.ends_at)
-                          : "Dia inteiro"}
+                          : "Planejado"}
                       </span>
                     )}
                     {due && <span className={styles.deadlineLabel}>Prazo</span>}

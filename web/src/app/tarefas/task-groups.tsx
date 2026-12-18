@@ -6,11 +6,9 @@ import styles from "../life-os.module.css";
 import { useOptimisticCompletion } from "./task-completion";
 import { TaskRow } from "./task-row";
 
-const shortDate = { day: "numeric", month: "short", year: "numeric" } as const;
 const groups = [
   { value: "overdue", label: "Atrasadas" },
   { value: "pending", label: "Pendentes" },
-  { value: "done", label: "Concluídas" },
 ] as const;
 
 export function TaskGroups({ tasks, today, hrefPrefix, selected }: {
@@ -34,13 +32,10 @@ export function TaskGroups({ tasks, today, hrefPrefix, selected }: {
               selected={selected === task.id}>
               <span className={styles.taskMeta}>
                 {!task.planned_date && !task.due_date && "Sem data"}
-                {task.planned_date && (
-                  <>Planejamento: {civilLabel(task.planned_date, shortDate)}
-                    {task.starts_at && task.ends_at
-                      ? " · " + timeInSaoPaulo(task.starts_at) + "–" + timeInSaoPaulo(task.ends_at)
-                      : " · Dia inteiro"}</>
-                )}
-                {task.due_date && (task.planned_date ? " · " : "") + "Prazo: " + civilLabel(task.due_date, shortDate)}
+                {task.planned_date && (task.starts_at && task.ends_at
+                  ? "Horário: " + timeInSaoPaulo(task.starts_at) + "–" + timeInSaoPaulo(task.ends_at)
+                  : null)}
+                {task.due_date && "Prazo: " + civilLabel(task.due_date, { day: "numeric", month: "short", year: "numeric" })}
               </span>
             </TaskRow>
           ))}

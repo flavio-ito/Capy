@@ -12,8 +12,8 @@ export function TaskRow({ task, today, href, selected, time, children }: {
   time?: string;
   children?: ReactNode;
 }) {
-  const status = taskStatus(task, today);
   const completed = Boolean(task.completed_at);
+  const status = completed ? null : taskStatus(task, today);
   return (
     <li className={styles.taskRow} data-timed={Boolean(time)}>
       <CompletionButton id={task.id} title={task.title} completed={completed} version={task.updated_at} />

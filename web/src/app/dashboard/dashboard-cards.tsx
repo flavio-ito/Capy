@@ -24,7 +24,7 @@ export function DashboardCards({ agenda, tasks, today, dateLabel, editorHref }: 
               </TaskRow>
             ))}
           </ul>
-        ) : <p className={styles.empty}>Sem compromissos hoje.</p>}
+        ) : <p className={styles.empty}>Sem eventos hoje.</p>}
       </section>
       <section className={styles.card + " " + dashboard.card} aria-labelledby="dashboard-tasks">
         <h2 id="dashboard-tasks">Tarefas</h2>

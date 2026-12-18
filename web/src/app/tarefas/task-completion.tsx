@@ -61,9 +61,7 @@ export function TaskCompletionProvider({ children, scope }: { children: ReactNod
           });
           return;
         }
-        setFeedback(result.task.completed_at
-          ? { scope, status: "saved", message: "Tarefa concluída.", next: [id, false, result.task.updated_at] }
-          : { scope, status: "saved", message: "Tarefa reaberta." });
+        setFeedback(null);
       } catch {
         setFeedback({ scope, status: "retry", message: "Não foi possível atualizar a tarefa.", next: input });
       } finally {
@@ -75,7 +73,7 @@ export function TaskCompletionProvider({ children, scope }: { children: ReactNod
   return (
     <CompletionContext.Provider value={{ change, pendingId: pending ? pendingId : null, optimistic }}>
       <div className={styles.completionFeedback} aria-live="polite">
-        {pending ? <p className={styles.success}>Atualizando tarefa…</p> : visible && (
+        {!pending && visible && (
           <div className={visible.status === "saved" ? styles.success : styles.error}>
             <span>{visible.message}</span>
             {next && (
