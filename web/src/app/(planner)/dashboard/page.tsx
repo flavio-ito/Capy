@@ -1,16 +1,18 @@
+import { DashboardProgress } from "@/app/dashboard/dashboard-progress";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { civilLabel, civilWeek, isCivilDate, timeInSaoPaulo, todayInSaoPaulo } from "@/lib/planner-dates";
 import { getAuthorizedSession } from "@/lib/supabase/server";
-import { PlannerLayout } from "../planner-layout";
-import { LogoutForm } from "../tarefas/logout-form";
-import { TaskEditor } from "../tarefas/task-editor";
-import styles from "../life-os.module.css";
-import { DashboardCards } from "./dashboard-cards";
-import { getDailyTasks, readDashboardTasks } from "./daily-tasks";
-import dashboard from "./dashboard.module.css";
+import { PlannerLayout } from "@/app/planner-layout";
+import { LogoutForm } from "@/app/tarefas/logout-form";
+import { TaskEditor } from "@/app/tarefas/task-editor";
+import styles from "@/app/life-os.module.css";
+import { DashboardCards } from "@/app/dashboard/dashboard-cards";
+import { getDailyTasks, readDashboardTasks } from "@/app/dashboard/daily-tasks";
+import dashboard from "@/app/dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -51,21 +53,13 @@ export default async function DashboardPage({ searchParams }: {
   return (
     <PlannerLayout current="/dashboard" title="Dashboard" account={<LogoutForm />} today={today} scope={href}
       deleted={query.excluida === "1"} headerAction={<Link className={dashboard.newTask} href={editorHref + "nova"}
-        prefetch={false} scroll={false}>Nova tarefa</Link>}>
+        prefetch={true} scroll={false}>Nova tarefa</Link>}>
       <section className={dashboard.summary} aria-labelledby="dashboard-greeting">
         <h1 id="dashboard-greeting" className={dashboard.greeting}>{greeting}{firstName && ", " + firstName}</h1>
         <time dateTime={selected} className={dashboard.date}>{dateLabel}</time>
         <Image className={dashboard.capy} src="/capy-completa.png" width={1254} height={1254}
           sizes="(min-width: 900px) 100px, 60px" alt="" />
-        <div className={dashboard.progress} aria-live="polite" aria-atomic="true">
-          <p className={dashboard.progressLabel}>Tarefas do dia</p>
-          {!daily ? <p>Progresso indisponível</p> : daily.total === 0 ? <p>Nenhuma tarefa planejada</p> : (
-            <>
-              <p className={dashboard.percent}>{Math.round(100 * daily.completed / daily.total)}%</p>
-              <p>{daily.completed} de {daily.total} {daily.total === 1 ? "concluída" : "concluídas"}</p>
-            </>
-          )}
-        </div>
+        <DashboardProgress agenda={daily?.agenda ?? null} />
       </section>
 
       <nav className={dashboard.week} aria-label="Faixa semanal">
@@ -74,7 +68,7 @@ export default async function DashboardPage({ searchParams }: {
           {days.map((day) => (
             <li key={day}>
               <Link className={dashboard.day} href={day === today ? "/dashboard" : "/dashboard?dia=" + day}
-                prefetch={false} scroll={false}
+                prefetch={true} scroll={false}
                 aria-current={day === selected ? "true" : undefined}
                 aria-label={civilLabel(day, fullDate) + (day === today ? ", hoje" : "")}>
                 <span>{civilLabel(day, { weekday: "short" }).replace(/\.$/, "")}</span>
@@ -91,8 +85,10 @@ export default async function DashboardPage({ searchParams }: {
           Não foi possível carregar o resumo do dia. <a href={href}>Tentar novamente</a>
         </p>
       )}
-      <TaskEditor key={String(query.tarefa)} session={session} selection={query.tarefa}
+      <Suspense fallback={<p role="status">Carregando editor…</p>}>
+        <TaskEditor key={String(query.tarefa)} session={session} selection={query.tarefa}
         closeHref={href} initialDay={selected} />
+      </Suspense>
     </PlannerLayout>
   );
 }

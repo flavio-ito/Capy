@@ -1,29 +1,24 @@
+import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { civilLabel, timeInSaoPaulo, todayInSaoPaulo } from "@/lib/planner-dates";
+import { todayInSaoPaulo } from "@/lib/planner-dates";
 import { getAuthorizedSession } from "@/lib/supabase/server";
-import { taskGroup, taskIdPattern, taskScheduleFields } from "@/lib/tasks";
-import { LogoutForm } from "./logout-form";
-import { TaskEditor } from "./task-editor";
-import { TaskForm } from "./task-form";
-import { TaskRow } from "./task-row";
-import { PlannerLayout } from "../planner-layout";
-import styles from "../life-os.module.css";
+import { taskIdPattern, taskScheduleFields } from "@/lib/tasks";
+import { LogoutForm } from "@/app/tarefas/logout-form";
+import { TaskEditor } from "@/app/tarefas/task-editor";
+import { TaskForm } from "@/app/tarefas/task-form";
+import { TaskGroups } from "@/app/tarefas/task-groups";
+import { PlannerLayout } from "@/app/planner-layout";
+import styles from "@/app/life-os.module.css";
 
 export const metadata: Metadata = { title: "Tarefas" };
 const pageSize = 50;
-const shortDate = { day: "numeric", month: "short", year: "numeric" } as const;
 const filters = [
   { value: "todas", label: "Todas" },
   { value: "hoje", label: "Hoje" },
   { value: "proximas", label: "Próximas" },
-] as const;
-const groups = [
-  { value: "overdue", label: "Atrasadas" },
-  { value: "pending", label: "Pendentes" },
-  { value: "done", label: "Concluídas" },
 ] as const;
 type Filter = (typeof filters)[number]["value"];
 
@@ -79,7 +74,7 @@ export default async function TasksPage({ searchParams }: {
           <nav className={styles.filters} aria-label="Filtros de tarefas">
             {filters.map(({ value, label }) => (
               <Link key={value} href={tasksHref(value)} aria-current={value === filter ? "true" : undefined}
-                prefetch={false} scroll={false}>{label}</Link>
+                prefetch={true} scroll={false}>{label}</Link>
             ))}
           </nav>
           {error ? (
@@ -87,32 +82,8 @@ export default async function TasksPage({ searchParams }: {
               Não foi possível carregar as tarefas. <a href={closeHref}>Tentar novamente</a>
             </p>
           ) : tasks.length > 0 ? (
-            groups.map(({ value, label }) => {
-              const items = tasks.filter((task) => taskGroup(task, today) === value);
-              if (items.length === 0) return null;
-              return (
-                <section key={value} className={styles.taskGroup} aria-labelledby={"tasks-" + value}>
-                  <h3 id={"tasks-" + value}>{label}</h3>
-                  <ul className={styles.tasks}>
-                    {items.map((task) => (
-                      <TaskRow key={task.id} task={task} today={today} href={tasksHref(filter, page, task.id)}
-                        selected={selected === task.id}>
-                        <span className={styles.taskMeta}>
-                          {!task.planned_date && !task.due_date && "Sem data"}
-                          {task.planned_date && (
-                            <>Planejamento: {civilLabel(task.planned_date, shortDate)}
-                              {task.starts_at && task.ends_at
-                                ? " · " + timeInSaoPaulo(task.starts_at) + "–" + timeInSaoPaulo(task.ends_at)
-                                : " · Dia inteiro"}</>
-                          )}
-                          {task.due_date && (task.planned_date ? " · " : "") + "Prazo: " + civilLabel(task.due_date, shortDate)}
-                        </span>
-                      </TaskRow>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })
+            <TaskGroups tasks={tasks} today={today} hrefPrefix={closeHref + (closeHref.includes("?") ? "&" : "?") + "tarefa="}
+              selected={selected} />
           ) : (
             <p className={styles.empty}>{filter === "todas"
               ? "Nenhuma tarefa ainda. Adicione sua primeira tarefa acima."
@@ -120,12 +91,14 @@ export default async function TasksPage({ searchParams }: {
           )}
           {!error && (page > 1 || (data?.length ?? 0) > pageSize) && (
             <nav className={styles.pagination} aria-label="Páginas de tarefas">
-              {page > 1 && <Link href={tasksHref(filter, page - 1)} prefetch={false}>Página anterior</Link>}
-              {(data?.length ?? 0) > pageSize && <Link href={tasksHref(filter, page + 1)} prefetch={false}>Próxima página</Link>}
+              {page > 1 && <Link href={tasksHref(filter, page - 1)} prefetch={true}>Página anterior</Link>}
+              {(data?.length ?? 0) > pageSize && <Link href={tasksHref(filter, page + 1)} prefetch={true}>Próxima página</Link>}
             </nav>
           )}
         </section>
-        <TaskEditor key={selected} session={session} selection={selected} closeHref={closeHref} inline />
+        <Suspense fallback={<p role="status">Carregando editor…</p>}>
+          <TaskEditor key={selected} session={session} selection={selected} closeHref={closeHref} inline />
+        </Suspense>
       </div>
     </PlannerLayout>
   );

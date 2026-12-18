@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { setTaskCompletion } from "./actions";
 import styles from "../life-os.module.css";
@@ -15,11 +15,13 @@ type Feedback = {
 
 const CompletionContext = createContext<{
   pendingId: string | null;
+  optimistic: { id: string; completed: boolean } | null;
   change: (...input: Change) => void;
 } | null>(null);
 
 export function TaskCompletionProvider({ children, scope }: { children: ReactNode; scope: string }) {
   const [pending, startTransition] = useTransition();
+  const [optimistic, setOptimistic] = useOptimistic<{ id: string; completed: boolean } | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const busy = useRef(false);
@@ -48,6 +50,7 @@ export function TaskCompletionProvider({ children, scope }: { children: ReactNod
     setPendingId(id);
     setFeedback(null);
     startTransition(async () => {
+      setOptimistic({ id, completed: input[1] });
       try {
         const result = await setTaskCompletion(...input);
         if (result.status !== "saved") {
@@ -70,7 +73,7 @@ export function TaskCompletionProvider({ children, scope }: { children: ReactNod
   }
 
   return (
-    <CompletionContext.Provider value={{ change, pendingId: pending ? pendingId : null }}>
+    <CompletionContext.Provider value={{ change, pendingId: pending ? pendingId : null, optimistic }}>
       <div className={styles.completionFeedback} aria-live="polite">
         {pending ? <p className={styles.success}>Atualizando tarefa…</p> : visible && (
           <div className={visible.status === "saved" ? styles.success : styles.error}>
@@ -102,13 +105,26 @@ export function CompletionButton({ id, title, completed, version }: {
 }) {
   const context = useContext(CompletionContext);
   if (!context) throw new Error("Controle de conclusão fora do planner.");
-  const { change, pendingId } = context;
+  const { change, pendingId, optimistic } = context;
+  const checked = optimistic?.id === id ? optimistic.completed : completed;
   return (
-    <button type="button" className={styles.check} role="checkbox" aria-checked={completed}
+    <button type="button" className={styles.check} role="checkbox" aria-checked={checked}
       aria-disabled={pendingId !== null || undefined} aria-label={title}
       data-task-id={id} data-saving={pendingId === id}
-      onClick={() => { if (pendingId === null) change(id, !completed, version); }}>
+      onClick={() => { if (pendingId === null) change(id, !checked, version); }}>
       <span aria-hidden="true" />
     </button>
   );
+}
+
+export function useOptimisticCompletion() {
+  return useContext(CompletionContext)?.optimistic ?? null;
+}
+
+export function CompletionTitle({ id, completed, children }: {
+  id: string; completed: boolean; children: ReactNode;
+}) {
+  const context = useContext(CompletionContext);
+  const checked = context?.optimistic?.id === id ? context.optimistic.completed : completed;
+  return <span className={styles.taskTitle} data-completed={checked}>{children}</span>;
 }

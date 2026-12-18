@@ -18,7 +18,7 @@ export function TaskRow({ task, today, href, selected, time, children }: {
     <li className={styles.taskRow} data-timed={Boolean(time)}>
       <CompletionButton id={task.id} title={task.title} completed={completed} version={task.updated_at} />
       {time && <span className={styles.taskTime}>{time}</span>}
-      <TaskLink href={href} title={task.title} completed={completed} selected={selected}>
+      <TaskLink id={task.id} href={href} title={task.title} completed={completed} selected={selected}>
         {children}
         {status && <span className={styles.taskStatus} data-overdue={status === "Atrasada"}>{status}</span>}
       </TaskLink>

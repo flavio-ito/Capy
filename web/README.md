@@ -63,3 +63,11 @@ Antes do primeiro uso com dados reais, exporte o banco e restaure em um projeto 
 Em 17/12/2026, `lint`, `typecheck` e `build` passaram. O fluxo de dois dispositivos foi exercitado em duas sessões independentes do Chromium com dados de teste. A migração e as políticas de RLS rodaram em PostgreSQL isolado, com Auth e Data API simuladas. Foram conferidos os fluxos principais em 390 e 1160 px, a captura em 320 px e a sidebar no ponto de quebra de 900 px.
 
 Para fechar o aceite de release, faltam a comparação com os frames do Figma, que estavam inacessíveis à conta conectada, a homologação de Auth e Data API em um Supabase real de teste e a conferência nos dispositivos físicos de uso. A semana de uso e a revisão mensal do PRD ficam para depois da homologação e do ensaio operacional de restauração.
+
+## Desempenho de navegação
+
+O menu principal antecipa as três rotas. Os estados `loading.tsx` mantêm a navegação disponível enquanto as telas carregam. A conclusão de tarefas atualiza o checkbox e o título imediatamente; falhas revertem o estado e exibem a opção de tentar novamente.
+
+Para medir as chamadas ao Supabase, defina `PLANNER_PERF=1` no servidor. Os logs `[planner:perf]` separam autenticação (`auth`) e banco (`database`) e medem até a chegada dos headers da resposta. Não incluem URLs, tokens ou conteúdo das tarefas. Remova a variável ao terminar o diagnóstico.
+
+Compare em modo de produção: execute `npm run build` e depois `npm start` dentro de `web`. O prefetch automático funciona em produção. No painel Network do navegador, compare a primeira visita e a navegação após o prefetch, incluindo filtros, abertura de editores e conclusão de tarefas. Teste uma falha de gravação para verificar a reversão otimista. Compare os tempos dos logs com o tempo total da requisição; a medição de headers não inclui o consumo do corpo nem a renderização. A região da hospedagem e do Supabase deve ser verificada no ambiente de implantação.
