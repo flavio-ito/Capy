@@ -45,7 +45,8 @@ export default async function TasksPage({ searchParams }: {
   const deleted = query.excluida === "1";
   const today = todayInSaoPaulo();
   const offset = (page - 1) * pageSize;
-  let read = session.supabase.from("tasks").select(taskScheduleFields).eq("owner_id", session.user.id);
+  let read = session.supabase.from("tasks").select(taskScheduleFields)
+    .eq("owner_id", session.user.id).is("starts_at", null);
   if (filter === "hoje") read = read.or("planned_date.eq." + today + ",due_date.eq." + today);
   if (filter === "proximas") {
     read = read.is("completed_at", null).or("planned_date.gt." + today + ",due_date.gt." + today);

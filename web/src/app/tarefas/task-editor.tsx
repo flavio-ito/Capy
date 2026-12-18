@@ -30,7 +30,8 @@ export async function TaskEditor({ session, selection, closeHref, initialDay, sc
     .eq("owner_id", session.user.id).eq("id", selection).maybeSingle();
 
   const editor = data ? (
-    <TaskForm initialId={data.id} task={data} cancelHref={closeHref} initialDay={schedule ? initialDay : undefined} />
+    <TaskForm initialId={data.id} task={data} cancelHref={closeHref} initialDay={schedule ? initialDay : undefined}
+      schedule={schedule} />
   ) : (
     <div className={styles.stack}>
       <div className={styles.error} role="alert">

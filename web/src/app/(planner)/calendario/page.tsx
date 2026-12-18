@@ -24,7 +24,7 @@ async function SchedulePicker({ session, day, page }: {
   const pageSize = 40;
   const offset = (page - 1) * pageSize;
   const { data, error } = await session.supabase.from("tasks").select("id, title, due_date")
-    .eq("owner_id", session.user.id).is("planned_date", null).is("completed_at", null)
+    .eq("owner_id", session.user.id).is("starts_at", null).is("completed_at", null)
     .order("created_at", { ascending: false }).order("id", { ascending: false })
     .range(offset, offset + pageSize);
 
@@ -32,7 +32,7 @@ async function SchedulePicker({ session, day, page }: {
     <TaskDialog title="Agendar tarefa existente" closeHref={calendarHref(day)}>
       {error ? (
         <p className={styles.error} role="alert">
-          Não foi possível carregar as tarefas sem planejamento.{" "}
+          Não foi possível carregar as tarefas sem horário.{" "}
           <a href={calendarHref(day, undefined, page)}>Tentar novamente</a>
         </p>
       ) : data?.length ? (
@@ -47,9 +47,9 @@ async function SchedulePicker({ session, day, page }: {
             </li>
           ))}
         </ul>
-      ) : <p className={styles.empty}>Nenhuma tarefa sem planejamento nesta página.</p>}
+      ) : <p className={styles.empty}>Nenhuma tarefa sem horário nesta página.</p>}
       {!error && (page > 1 || (data?.length ?? 0) > pageSize) && (
-        <nav aria-label="Páginas de tarefas sem planejamento" className={styles.pagination}>
+        <nav aria-label="Páginas de tarefas sem horário" className={styles.pagination}>
           {page > 1 && <Link href={calendarHref(day, undefined, page - 1)} scroll={false}>Página anterior</Link>}
           {(data?.length ?? 0) > pageSize && (
             <Link href={calendarHref(day, undefined, page + 1)} scroll={false}>Próxima página</Link>

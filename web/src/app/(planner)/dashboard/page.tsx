@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: {
         <time dateTime={selected} className={dashboard.date}>{dateLabel}</time>
         <Image className={dashboard.capy} src="/capy-completa.png" width={1254} height={1254}
           sizes="(min-width: 900px) 100px, 60px" alt="" />
-        <DashboardProgress agenda={daily?.agenda ?? null} />
+        <DashboardProgress planned={daily?.planned ?? null} />
       </section>
 
       <nav className={dashboard.week} aria-label="Faixa semanal">

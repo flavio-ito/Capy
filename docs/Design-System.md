@@ -64,8 +64,8 @@ Usar a escala **4, 8, 12, 16, 20, 24 e 32 px**. Valores de 10 e 14 px observados
 |---|---|
 | **Card de resumo diário** | Saudação, data, capivara e percentual. No desktop, agrupar saudação e data à esquerda, capivara ao centro e percentual à direita. No celular, permitir quebra de linha na saudação e reduzir a ilustração antes de reduzir o texto. Mostrar percentual e contagem ou a mensagem “Nenhuma tarefa planejada”. |
 | **Faixa semanal** | Sete dias com dia da semana e data. Seleção com fundo marrom e texto branco. Usar estado acessível de seleção e manter foco ao mudar o dia. |
-| **Agenda** | Linhas cronológicas com controle de conclusão, horário e título. Exibir tarefas de dia inteiro antes dos blocos. |
-| **Linha em Tarefas** | Checkbox circular, título, metadado e etiqueta quando aplicável. Separar o clique de abrir detalhes do clique de concluir. Concluída tem marca e título riscado. Atraso tem etiqueta textual. Se o mesmo item aparecer na Agenda, refletir o mesmo estado. |
+| **Agenda** | Linhas cronológicas com controle de conclusão, horário e título. Exibir apenas atividades com horário. |
+| **Linha em Tarefas** | Checkbox circular, título, metadado e etiqueta quando aplicável. Separar o clique de abrir detalhes do clique de concluir. Concluída tem marca e título riscado. Atraso tem etiqueta textual. |
 | **Filtros e lista geral** | Chips Todas, Hoje e Próximas, com filtro ativo em marrom. Grupos Atrasadas, Pendentes e Concluídas conforme o PRD. Mostrar painel da tarefa à direita no desktop e abaixo no celular. |
 | **Calendário mensal** | Grade de sete colunas, seleção do dia visível e indicadores distintos de planejamento e prazo. Em tela estreita, resumir o conteúdo das células e mostrar metadados completos na lista do dia. |
 | **Formulário** | Título obrigatório, descrição opcional, planejamento com opção de dia inteiro ou intervalo com horário, e prazo separado. Preservar entrada após erro. No mobile, empilhar campos que ficarem estreitos. |

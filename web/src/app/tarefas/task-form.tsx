@@ -11,12 +11,12 @@ import styles from "../life-os.module.css";
 type Feedback = Awaited<ReturnType<typeof saveTask>>;
 type Mode = "none" | "all-day" | "block";
 
-function taskFields(task?: TaskRecord, initialDay = "") {
+function taskFields(task?: TaskRecord, initialDay = "", schedule = false) {
   return {
     title: task?.title ?? "",
     description: task?.description ?? "",
-    mode: (task?.starts_at ? "block" : task?.planned_date || initialDay ? "all-day" : "none") as Mode,
-    plannedDate: task?.planned_date ?? initialDay,
+    mode: (schedule || task?.starts_at ? "block" : task?.planned_date || initialDay ? "all-day" : "none") as Mode,
+    plannedDate: schedule ? initialDay : task?.planned_date ?? initialDay,
     startTime: task?.starts_at ? timeInSaoPaulo(task.starts_at) : "",
     endTime: task?.ends_at ? timeInSaoPaulo(task.ends_at) : "",
     dueDate: task?.due_date ?? "",
@@ -25,16 +25,17 @@ function taskFields(task?: TaskRecord, initialDay = "") {
 
 type Fields = ReturnType<typeof taskFields>;
 
-export function TaskForm({ initialId, task, initialDay, cancelHref }: {
+export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = false }: {
   initialId: string;
   task?: TaskRecord;
   initialDay?: string;
   cancelHref?: string;
+  schedule?: boolean;
 }) {
   const [id, setId] = useState(initialId);
   const [version, setVersion] = useState(task?.updated_at);
   const [baseline, setBaseline] = useState(() => taskFields(task, task ? undefined : initialDay));
-  const [fields, setFields] = useState(() => taskFields(task, initialDay));
+  const [fields, setFields] = useState(() => taskFields(task, initialDay, schedule));
   const [confirming, setConfirming] = useState(false);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const focusConfirmation = useCallback((heading: HTMLHeadingElement | null) => heading?.focus(), []);
@@ -117,8 +118,8 @@ export function TaskForm({ initialId, task, initialDay, cancelHref }: {
           <select name="mode" value={fields.mode} disabled={locked}
             onChange={(event) => setField("mode", event.target.value as Mode)}>
             <option value="none">Sem planejamento</option>
-            <option value="all-day">Dia inteiro</option>
-            <option value="block">Com horário</option>
+            <option value="all-day">Com data, sem horário</option>
+            <option value="block">Com horário (Agenda)</option>
           </select>
         </label>
         {fields.mode !== "none" && (

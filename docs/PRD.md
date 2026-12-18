@@ -50,10 +50,9 @@ Inspirada no fluxo de criação de um item de agenda, a tarefa abre um formulár
 ### 4.2 Dashboard e progresso
 
 - A faixa semanal inicia no dia atual e permite escolher outro dia da semana exibida. O dia selecionado determina a data do resumo e o conteúdo dos cards.
-- **Agenda** mostra tarefas planejadas para o dia selecionado. Tarefas de dia inteiro aparecem antes dos blocos com horário, ordenados por início.
-- **Tarefas** mostra pendências com planejamento ou prazo no dia selecionado. No dia atual, também inclui tarefas atrasadas. Tarefas concluídas que pertencem ao recorte do dia continuam consultáveis com indicação de conclusão.
-- Agenda e Tarefas podem mostrar o mesmo item. As duas linhas representam a mesma tarefa. Concluir ou reabrir em um card atualiza o outro.
-- Para o progresso, **tarefas do dia** são as tarefas distintas planejadas para o dia selecionado, incluindo dia inteiro e blocos com horário. Uma tarefa que aparece nos dois cards conta uma vez. Itens que aparecem apenas por prazo ou atraso ficam fora do cálculo.
+- **Agenda** mostra atividades com horário no dia selecionado, ordenadas pelo início.
+- **Tarefas** mostra atividades sem horário com planejamento ou prazo no dia selecionado. No dia atual, também inclui tarefas atrasadas. Tarefas concluídas que pertencem ao recorte do dia continuam consultáveis com indicação de conclusão.
+- Para o progresso, **tarefas do dia** são as tarefas distintas planejadas para o dia selecionado, incluindo dia inteiro e blocos com horário. Itens que aparecem apenas por prazo ou atraso ficam fora do cálculo.
 - **Progresso (%) = tarefas planejadas para o dia e concluídas ÷ total de tarefas planejadas para o dia × 100.** Cada tarefa tem peso igual, independentemente da duração. Mostrar o percentual arredondado ao inteiro e a contagem, como `50% · 1 de 2 concluídas`. Quando o total for zero, mostrar **Nenhuma tarefa planejada** no lugar do percentual.
 - Concluir ou reabrir mantém o total e atualiza a quantidade concluída. Criar, excluir ou reagendar uma tarefa pode alterar o total. A contagem reflete o planejamento e o estado atuais.
 
@@ -65,9 +64,9 @@ A grade mensal indica os dias com tarefas planejadas ou prazos. Selecionar um di
 
 | Filtro | Itens exibidos |
 |---|---|
-| Todas | Todas as tarefas, incluindo as sem data e as concluídas. |
-| Hoje | Tarefas com planejamento ou prazo na data atual. |
-| Próximas | Tarefas não concluídas com planejamento ou prazo após a data atual. |
+| Todas | Todas as atividades sem horário, incluindo as sem data e as concluídas. |
+| Hoje | Atividades sem horário com planejamento ou prazo na data atual. |
+| Próximas | Atividades sem horário pendentes com planejamento ou prazo após a data atual. |
 
 Dentro do recorte escolhido, colocar tarefas concluídas em **Concluídas**, tarefas não concluídas com prazo vencido em **Atrasadas** e as demais em **Pendentes**. Cada tarefa aparece uma vez na lista. Uma tarefa com planejamento passado e sem prazo continua pendente e pode ser reagendada.
 
@@ -78,8 +77,8 @@ Dentro do recorte escolhido, colocar tarefas concluídas em **Concluídas**, tar
 | Captura rápida | Criar só com título no celular. A tarefa aparece em Tarefas → Todas, como pendente e sem data. |
 | Planejamento em dois dispositivos | Agendar no Calendário desktop para terça às 14h. Depois de salvar e atualizar no celular, encontrar a tarefa no Dashboard de terça no mesmo horário. |
 | Prazo independente | Mover o planejamento de terça para quarta mantendo o prazo na sexta. As duas datas aparecem no Calendário com rótulos distintos. |
-| Progresso diário | Com dois itens planejados no dia, concluir um mostra 50% e 1 de 2 concluídas, mesmo que o item apareça em ambos os cards. Reabrir restaura 0%. Um prazo no dia sem planejamento deixa o total igual. Um dia sem planejamento mostra o estado vazio. |
-| Tarefa de dia inteiro | Aparece no Dashboard e no Calendário, sem ocupar um bloco com horário. |
+| Progresso diário | Com dois itens planejados no dia, concluir um mostra 50% e 1 de 2 concluídas. Reabrir restaura 0%. Um prazo no dia sem planejamento deixa o total igual. Um dia sem planejamento mostra o estado vazio. |
+| Tarefa de dia inteiro | Aparece em Tarefas no Dashboard e como planejamento no Calendário. |
 | Filtros | Uma tarefa sem data aparece em Todas. Uma tarefa com prazo hoje aparece em Hoje. Uma tarefa pendente com planejamento futuro aparece em Próximas. |
 | Atraso calculado | Uma tarefa não concluída com prazo de ontem recebe o indicador Atrasada. O indicador desaparece ao concluir e reaparece ao reabrir. |
 | Falha de conexão | Uma tentativa de salvar que falha mantém os dados preenchidos, informa o problema e permite repetir a ação sem criar duas tarefas. |
