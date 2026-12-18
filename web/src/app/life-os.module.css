@@ -7,13 +7,10 @@
   padding: var(--space-4);
 }
 
-.header, .formRow {
+.header {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-.header {
   justify-content: space-between;
   align-items: start;
 }
@@ -47,14 +44,19 @@
   width: 100%;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-muted);
+  border: 0;
+  border-bottom: 1px solid var(--color-divider);
+  border-radius: 0;
+  background: transparent;
   color: var(--color-ink);
   font-weight: 400;
 }
 
-.field textarea { resize: vertical; }
+.field textarea {
+  resize: vertical;
+  padding: 0 var(--space-3);
+  line-height: 20px;
+}
 
 .primary, .secondary, .danger {
   min-height: 44px;
@@ -69,8 +71,6 @@
   background: var(--color-ink);
   color: var(--color-on-primary);
 }
-
-.formRow button { align-self: end; }
 
 .secondary {
   justify-self: end;
@@ -409,7 +409,61 @@
 
 .deadlineLabel { background: var(--color-surface-muted); border: 1px solid var(--color-divider); }
 
-.formDetails summary { cursor: pointer; width: fit-content; min-height: 44px; padding-block: var(--space-3); }
+.activityForm {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 640px;
+  container-type: inline-size;
+}
+
+.activityTitle input {
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 2px solid var(--color-divider);
+  border-radius: 0;
+  background: transparent;
+  font-size: 20px;
+}
+
+.activityType {
+  display: flex;
+  gap: var(--space-1);
+  justify-self: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.activityType label { position: relative; }
+
+.activityType input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.activityType span {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.activityType input:checked + span { background: var(--color-selected); }
+.activityType input:focus-visible + span { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.activityType:disabled { opacity: .65; }
+.activityType input:disabled { cursor: default; }
+
 .formSection {
   display: grid;
   min-width: 0;
@@ -421,7 +475,11 @@
 }
 
 .formSection legend { padding-inline: var(--space-1); font-weight: 700; }
-.timeFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.activityDates { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+
+@container (min-width: 440px) {
+  .activityDates[data-event="true"] { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
+}
 .formActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
 .taskDialog {
@@ -441,13 +499,9 @@
 .taskDialog > .formActions { margin-top: var(--space-3); }
 
 @media (max-width: 480px) {
-  .formRow { display: grid; }
   .field :is(input, select, textarea) { font-size: 16px; }
+  .activityTitle input { font-size: 20px; }
   .taskDialog { max-height: calc(100dvh - 32px); padding: var(--space-4); }
-}
-
-@media (max-width: 360px) {
-  .timeFields { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 900px) {

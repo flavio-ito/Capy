@@ -9,13 +9,14 @@ import { deleteTask, saveTask } from "./actions";
 import styles from "../life-os.module.css";
 
 type Feedback = Awaited<ReturnType<typeof saveTask>>;
-type Mode = "none" | "all-day" | "block";
+type ActivityType = "event" | "task";
 
 function taskFields(task?: TaskRecord, initialDay = "", schedule = false) {
+  const type: ActivityType = schedule || task?.starts_at ? "event" : "task";
   return {
     title: task?.title ?? "",
     description: task?.description ?? "",
-    mode: (schedule || task?.starts_at ? "block" : task?.planned_date || initialDay ? "all-day" : "none") as Mode,
+    type,
     plannedDate: schedule ? initialDay : task?.planned_date ?? initialDay,
     startTime: task?.starts_at ? timeInSaoPaulo(task.starts_at) : "",
     endTime: task?.ends_at ? timeInSaoPaulo(task.ends_at) : "",
@@ -62,9 +63,9 @@ export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = f
     payload.set("description", fields.description);
     if (version) payload.set("version", version);
     if (!version || fields.dueDate !== baseline.dueDate) payload.set("dueDate", fields.dueDate);
-    if (!version || fields.mode !== baseline.mode || fields.plannedDate !== baseline.plannedDate ||
+    if (!version || fields.type !== baseline.type || fields.plannedDate !== baseline.plannedDate ||
       fields.startTime !== baseline.startTime || fields.endTime !== baseline.endTime) {
-      payload.set("mode", fields.mode);
+      payload.set("mode", fields.type === "event" ? "block" : fields.plannedDate ? "all-day" : "none");
       payload.set("plannedDate", fields.plannedDate);
       payload.set("startTime", fields.startTime);
       payload.set("endTime", fields.endTime);
@@ -93,45 +94,43 @@ export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = f
   const conflict = feedback?.status === "conflict";
   const expired = feedback?.status === "session";
   const locked = pending || retry || conflict || expired || confirming;
-  const quick = !cancelHref;
-  const button = (
-    <button className={styles.primary} disabled={pending || conflict || confirming}>
-      {pending ? "Salvando…" : retry || expired ? "Tentar novamente" : version ? "Salvar alterações" : "Salvar tarefa"}
-    </button>
-  );
+  const isEvent = fields.type === "event";
 
   function setField<K extends keyof Fields>(key: K, value: Fields[K]) {
     setFields((current) => ({ ...current, [key]: value }));
   }
 
-  const planningFields = (
-    <div className={styles.stack}>
-      <label className={styles.field}>
-        Descrição (opcional)
-        <textarea name="description" value={fields.description} maxLength={4000} rows={3} readOnly={locked}
-          onChange={(event) => setField("description", event.target.value)} />
+  const changed = (Object.keys(fields) as (keyof Fields)[]).some((key) => fields[key] !== baseline[key]);
+
+  return <>
+    <form action={submit} className={styles.activityForm} aria-busy={pending}>
+      <label className={styles.field + " " + styles.activityTitle}>
+        <input name="title" value={fields.title} onChange={(event) => setField("title", event.target.value)}
+          placeholder="Adicionar título" required maxLength={200} readOnly={locked} />
       </label>
-      <fieldset className={styles.formSection}>
-        <legend>Planejamento</legend>
-        <label className={styles.field}>
-          Tipo de planejamento
-          <select name="mode" value={fields.mode} disabled={locked}
-            onChange={(event) => setField("mode", event.target.value as Mode)}>
-            <option value="none">Sem planejamento</option>
-            <option value="all-day">Com data, sem horário</option>
-            <option value="block">Com horário (Agenda)</option>
-          </select>
+
+      <fieldset className={styles.activityType} aria-label="Tipo de atividade" disabled={locked}>
+        <label>
+          <input type="radio" name="activityType" value="event" checked={isEvent}
+            onChange={() => setField("type", "event")} />
+          <span>Evento</span>
         </label>
-        {fields.mode !== "none" && (
+        <label>
+          <input type="radio" name="activityType" value="task" checked={!isEvent}
+            onChange={() => setField("type", "task")} />
+          <span>Tarefa</span>
+        </label>
+      </fieldset>
+
+      <div className={styles.stack}>
+        <div className={styles.activityDates} data-event={isEvent}>
           <label className={styles.field}>
-            Data de planejamento
-            <input type="date" name="plannedDate" value={fields.plannedDate} max="9999-12-31" required readOnly={locked}
-              onChange={(event) => setField("plannedDate", event.target.value)} />
+            {isEvent ? "Data do evento" : "Data planejada (opcional)"}
+            <input type="date" name="plannedDate" value={fields.plannedDate} max="9999-12-31"
+              required={isEvent} readOnly={locked} onChange={(event) => setField("plannedDate", event.target.value)} />
           </label>
-        )}
-        {fields.mode === "block" && (
-          <>
-            <div className={styles.timeFields}>
+          {isEvent && (
+            <>
               <label className={styles.field}>
                 Início
                 <input type="time" name="startTime" value={fields.startTime} required readOnly={locked}
@@ -142,37 +141,26 @@ export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = f
                 <input type="time" name="endTime" value={fields.endTime} required readOnly={locked}
                   onChange={(event) => setField("endTime", event.target.value)} />
               </label>
-            </div>
-            <p className={styles.taskMeta}>Horário de São Paulo. O bloco deve começar e terminar no mesmo dia.</p>
-          </>
+            </>
+          )}
+        </div>
+        {isEvent && (
+          <p className={styles.taskMeta}>Horário de São Paulo. O evento deve começar e terminar no mesmo dia.</p>
         )}
-      </fieldset>
+      </div>
+
+      <label className={styles.field}>
+        <textarea name="description" value={fields.description} maxLength={4000} rows={1}
+          placeholder="Descrição (opcional)" readOnly={locked}
+          onFocus={(event) => { event.currentTarget.rows = 3; }}
+          onBlur={(event) => { if (!fields.description) event.currentTarget.rows = 1; }}
+          onChange={(event) => setField("description", event.target.value)} />
+      </label>
       <label className={styles.field}>
         Prazo (opcional)
         <input type="date" name="dueDate" value={fields.dueDate} max="9999-12-31" readOnly={locked}
           onChange={(event) => setField("dueDate", event.target.value)} />
       </label>
-    </div>
-  );
-
-  const changed = (Object.keys(fields) as (keyof Fields)[]).some((key) => fields[key] !== baseline[key]);
-
-  return <>
-    <form action={submit} className={styles.stack} aria-busy={pending}>
-      <div className={styles.formRow}>
-        <label className={styles.field}>
-          Título
-          <input name="title" value={fields.title} onChange={(event) => setField("title", event.target.value)}
-            required maxLength={200} readOnly={locked} />
-        </label>
-        {quick && button}
-      </div>
-      {quick ? (
-        <details className={styles.formDetails}>
-          <summary>Descrição, planejamento e prazo</summary>
-          {planningFields}
-        </details>
-      ) : planningFields}
       {!pending && feedback && (
         <p className={feedback.status === "saved" ? styles.success : styles.error}
           role={feedback.status === "saved" ? "status" : "alert"}>
@@ -181,14 +169,16 @@ export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = f
             onClick={() => window.location.reload()}>Carregar versão atual</button>}
         </p>
       )}
-      {cancelHref && (
-        <div className={styles.formActions}>
+      <div className={styles.formActions}>
+        {cancelHref && (
           <Link className={styles.secondary} href={cancelHref} scroll={false} replace>
             {feedback?.status === "saved" && !changed ? "Fechar" : "Cancelar"}
           </Link>
-          {button}
-        </div>
-      )}
+        )}
+        <button className={styles.primary} disabled={pending || conflict || confirming}>
+          {pending ? "Salvando…" : retry || expired ? "Tentar novamente" : version ? "Salvar alterações" : "Salvar"}
+        </button>
+      </div>
     </form>
     {task && (
       <div className={styles.deleteTask}>

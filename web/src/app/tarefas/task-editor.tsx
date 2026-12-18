@@ -19,7 +19,7 @@ export async function TaskEditor({ session, selection, closeHref, initialDay, sc
 
   if (selection === "nova" && initialDay) {
     return (
-      <TaskDialog title="Nova tarefa" closeHref={closeHref}>
+      <TaskDialog title="Nova tarefa" hideTitle closeHref={closeHref}>
         <TaskForm initialId={randomUUID()} initialDay={initialDay} cancelHref={closeHref} />
       </TaskDialog>
     );

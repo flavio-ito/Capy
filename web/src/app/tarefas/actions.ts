@@ -133,7 +133,7 @@ export async function saveTask(formData: FormData): Promise<Feedback> {
   }
 
   revalidateTaskPages();
-  return { status: "saved", message: "Tarefa salva.", task, nextId: editing ? undefined : randomUUID() };
+  return { status: "saved", message: task.starts_at ? "Evento salvo." : "Tarefa salva.", task, nextId: editing ? undefined : randomUUID() };
 }
 
 export async function deleteTask(id: string, version: string): Promise<{ status: "deleted" } | WriteError> {
