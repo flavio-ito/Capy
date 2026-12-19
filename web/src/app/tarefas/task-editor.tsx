@@ -7,11 +7,12 @@ import { TaskDialog } from "./task-dialog";
 import { TaskForm } from "./task-form";
 import { TaskPanel } from "./task-panel";
 
-export async function TaskEditor({ session, selection, closeHref, initialDay, schedule = false, inline = false }: {
+export async function TaskEditor({ session, selection, closeHref, initialDay, initialTime, schedule = false, inline = false }: {
   session: NonNullable<Awaited<ReturnType<typeof getAuthorizedSession>>>;
   selection: string | string[] | undefined;
   closeHref: string;
   initialDay?: string;
+  initialTime?: string;
   schedule?: boolean;
   inline?: boolean;
 }) {
@@ -20,7 +21,7 @@ export async function TaskEditor({ session, selection, closeHref, initialDay, sc
   if (selection === "nova" && initialDay) {
     return (
       <TaskDialog title="Nova tarefa" hideTitle closeHref={closeHref}>
-        <TaskForm initialId={randomUUID()} initialDay={initialDay} cancelHref={closeHref} />
+        <TaskForm initialId={randomUUID()} initialDay={initialDay} initialTime={initialTime} cancelHref={closeHref} />
       </TaskDialog>
     );
   }

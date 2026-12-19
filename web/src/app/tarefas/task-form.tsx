@@ -11,14 +11,14 @@ import styles from "../life-os.module.css";
 type Feedback = Awaited<ReturnType<typeof saveTask>>;
 type ActivityType = "event" | "task";
 
-function taskFields(task?: TaskRecord, initialDay = "", schedule = false) {
-  const type: ActivityType = schedule || task?.starts_at ? "event" : "task";
+function taskFields(task?: TaskRecord, initialDay = "", schedule = false, initialTime = "") {
+  const type: ActivityType = schedule || task?.starts_at || initialTime ? "event" : "task";
   return {
     title: task?.title ?? "",
     description: task?.description ?? "",
     type,
     plannedDate: schedule ? initialDay : task?.planned_date ?? initialDay,
-    startTime: task?.starts_at ? timeInSaoPaulo(task.starts_at) : "",
+    startTime: task?.starts_at ? timeInSaoPaulo(task.starts_at) : initialTime,
     endTime: task?.ends_at ? timeInSaoPaulo(task.ends_at) : "",
     dueDate: task?.due_date ?? "",
   };
@@ -26,17 +26,18 @@ function taskFields(task?: TaskRecord, initialDay = "", schedule = false) {
 
 type Fields = ReturnType<typeof taskFields>;
 
-export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = false }: {
+export function TaskForm({ initialId, task, initialDay, cancelHref, schedule = false, initialTime = "" }: {
   initialId: string;
   task?: TaskRecord;
   initialDay?: string;
   cancelHref?: string;
   schedule?: boolean;
+  initialTime?: string;
 }) {
   const [id, setId] = useState(initialId);
   const [version, setVersion] = useState(task?.updated_at);
-  const [baseline, setBaseline] = useState(() => taskFields(task, task ? undefined : initialDay));
-  const [fields, setFields] = useState(() => taskFields(task, initialDay, schedule));
+  const [baseline, setBaseline] = useState(() => taskFields(task, task ? undefined : initialDay, false, initialTime));
+  const [fields, setFields] = useState(() => taskFields(task, initialDay, schedule, initialTime));
   const [confirming, setConfirming] = useState(false);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const focusConfirmation = useCallback((heading: HTMLHeadingElement | null) => heading?.focus(), []);

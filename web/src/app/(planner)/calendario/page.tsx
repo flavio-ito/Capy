@@ -95,7 +95,7 @@ async function readCalendar(session: NonNullable<Awaited<ReturnType<typeof getAu
 }
 
 export default async function CalendarPage({ searchParams }: {
-  searchParams: Promise<{ dia?: string | string[]; tarefa?: string | string[]; agendar?: string; excluida?: string }>;
+  searchParams: Promise<{ dia?: string | string[]; tarefa?: string | string[]; agendar?: string; hora?: string; excluida?: string }>;
 }) {
   const session = await getAuthorizedSession();
   if (!session) redirect("/login");
@@ -117,7 +117,7 @@ export default async function CalendarPage({ searchParams }: {
       {schedulePage > 0 && !query.tarefa ? <SchedulePicker session={session} day={selected} page={schedulePage} /> : (
         <Suspense fallback={<p role="status">Carregando editor…</p>}>
           <TaskEditor key={String(query.tarefa)} session={session} selection={query.tarefa} closeHref={closeHref}
-          initialDay={selected} schedule={schedulePage > 0} />
+          initialDay={selected} initialTime={query.hora} schedule={schedulePage > 0} />
         </Suspense>
       )}
     </PlannerLayout>

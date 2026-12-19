@@ -110,9 +110,13 @@ export function CalendarView({ today, initialDay, entries }: {
               const items = entries.get(day)?.slice().sort((a, b) => Number(b.planned) - Number(a.planned) || comparePlannedTasks(a.task, b.task)) ?? [];
               return (
                 <li key={day} className={styles.day} data-today={day === today}>
+                  <Link className={styles.dayAddTarget} href={calendarHref(day, "nova")} scroll={false}
+                    aria-label={"Criar tarefa ou evento em " + civilLabel(day, { weekday: "long", day: "numeric", month: "long" })} />
                   <h3 className={styles.dayHeading}>
                     <span>{civilLabel(day, { weekday: "short" }).replace(".", "")}</span>
-                    <time dateTime={day} aria-current={day === today ? "date" : undefined} aria-label={civilLabel(day, { weekday: "long", day: "numeric", month: "long" })}>{Number(day.slice(8))}</time>
+                    <Link className={styles.daySelect} href={calendarHref(day, "nova")} scroll={false} aria-label={"Criar tarefa ou evento em " + civilLabel(day, { weekday: "long", day: "numeric", month: "long" })}>
+                      <time dateTime={day} aria-current={day === today ? "date" : undefined}>{Number(day.slice(8))}</time>
+                    </Link>
                   </h3>
                   <ul className={styles.items}>
                     {items.map(({ task, planned, due }) => (
@@ -125,11 +129,6 @@ export function CalendarView({ today, initialDay, entries }: {
                       </li>
                     ))}
                   </ul>
-                  {!items.length && <p className={styles.empty}>Nenhum agendamento</p>}
-                  <div className={styles.dayActions}>
-                    <Link href={calendarHref(day, "nova")} scroll={false} aria-label={"Adicionar tarefa em " + civilLabel(day, { day: "numeric", month: "long" })}>+ Adicionar</Link>
-                    <Link href={calendarHref(day, undefined, 1)} prefetch={false} scroll={false} aria-label={"Agendar tarefa existente em " + civilLabel(day, { day: "numeric", month: "long" })}>Agendar existente</Link>
-                  </div>
                 </li>
               );
             })}
@@ -146,9 +145,10 @@ function DayTimeline({ day, now, entries }: { day: string; now: number | null; e
   const unscheduled = entries.filter(({ planned, task }) => planned && !task.starts_at || !planned);
   return (
     <div className={styles.dayTimeline} aria-label={"Agenda de " + civilLabel(day, { day: "numeric", month: "long", year: "numeric" })}>
+      <div className={styles.timelineCard}>
       <div className={styles.timelineScroll}>
         <div className={styles.timelineGrid}>
-          {Array.from({ length: 24 }, (_, hour) => <div className={styles.hourRow} key={hour}><span>{new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: true, timeZone: "UTC" }).format(new Date(Date.UTC(2020, 0, 1, hour)))}</span><i /></div>)}
+          {Array.from({ length: 24 }, (_, hour) => <Link className={styles.hourRow} href={calendarHref(day, "nova") + "&hora=" + String(hour).padStart(2, "0") + ":00"} scroll={false} key={hour} aria-label={`Criar tarefa ou evento às ${String(hour).padStart(2, "0")}:00`}><span>{new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: true, timeZone: "UTC" }).format(new Date(Date.UTC(2020, 0, 1, hour)))}</span><i /></Link>)}
           {scheduled.map(({ task }) => {
             const start = timeInSaoPaulo(task.starts_at!);
             const end = task.ends_at ? timeInSaoPaulo(task.ends_at) : null;
@@ -162,7 +162,8 @@ function DayTimeline({ day, now, entries }: { day: string; now: number | null; e
           {now !== null && now >= 0 && now < 1440 && <div className={styles.currentTime} style={{ top: `calc(${now / 60} * var(--hour-height))` }} aria-label="Horário atual"><span>{String(Math.floor(now / 60)).padStart(2, "0")}:{String(now % 60).padStart(2, "0")}</span></div>}
         </div>
       </div>
-      {(unscheduled.length > 0 || true) && <section className={styles.untimed}><h3>Dia inteiro e sem horário</h3><ul className={styles.items}>{unscheduled.map(({ task, due }) => <li key={task.id} className={styles.item}><CompletionButton id={task.id} title={task.title} completed={Boolean(task.completed_at)} version={task.updated_at} /><TaskLink id={task.id} href={calendarHref(day, task.id)} title={task.title} completed={Boolean(task.completed_at)}>{due && <span className={styles.meta}>Prazo</span>}</TaskLink></li>)}</ul><div className={styles.dayActions}><Link href={calendarHref(day, "nova")} scroll={false}>+ Adicionar</Link><Link href={calendarHref(day, undefined, 1)} scroll={false}>Agendar existente</Link></div></section>}
-    </div>
+      </div>
+      <aside className={styles.untimed} aria-label="Tarefas"><h3>Tarefas</h3><ul className={styles.items}>{unscheduled.map(({ task, due }) => <li key={task.id} className={styles.item}><CompletionButton id={task.id} title={task.title} completed={Boolean(task.completed_at)} version={task.updated_at} /><TaskLink id={task.id} href={calendarHref(day, task.id)} title={task.title} completed={Boolean(task.completed_at)}>{due && <span className={styles.meta}>Prazo</span>}</TaskLink></li>)}</ul></aside>
+  </div>
   );
 }
